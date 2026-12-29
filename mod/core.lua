@@ -16,7 +16,7 @@ local C = {
   padUsedAt = nil,  -- when the controller was last in the player's hands
   padKind = nil,    -- which pad it is, from the plugin: 1 Xbox, 2 PlayStation, 3 another
   rival = nil,      -- a mod that has all this built in: this one does nothing beside it
-  driftCam = false, -- Vice Drift Cam shows a camera of its own just now: the wheelie camera rests
+  driftCam = false, -- ViceDriftCam shows a camera of its own just now: the wheelie camera rests
   camOwner = nil,   -- a mod that places the car's camera: this one's wheelie camera rests beside it
   gears = nil,      -- what the mod with the gears says: {by, cams = it places the wheelie camera, clutch, at}
   clutchIn = false, -- its clutch is held
@@ -399,7 +399,7 @@ end
 
 -- ---- what the other Vice mods are told, and what they say ----------------------------------------------------------
 
--- The mod with the gears (Vice Shift, or the rally mod without it) says once a second whether it places the wheelie
+-- The mod with the gears (ViceShift, or the rally mod without it) says once a second whether it places the wheelie
 -- camera and whether its clutch is held. Its word holds for five seconds in which this mod was run: not over a pause.
 local GEARS_MS, DRIFT_MS = 5000, 500
 function gearsTick(now)
@@ -411,7 +411,7 @@ function gearsTick(now)
     if g.age > GEARS_MS then g, C.gears = nil, nil end
   end
   C.clutchIn = g ~= nil and g.clutch
-  -- Vice Drift Cam speaks on every frame one of its cameras is on. Counted the same way.
+  -- ViceDriftCam speaks on every frame one of its cameras is on. Counted the same way.
   if C.driftAge and not C.paused then
     C.driftAge = C.driftAge + math.min(step, 250)
     if C.driftAge > DRIFT_MS then C.driftAge = nil end
@@ -546,9 +546,9 @@ local ME = "vicedrag"
 local GIVES_WAY = {["vice-shift"] = true, ["vice-rally"] = true, ["vice-wheelie"] = true,
   ["vice-manual"] = true}
 -- Is a menu open that this mod's must not open over? Shift, Rally, Manual and Wheelie shut theirs when another opens
--- (the older ones, which don't give their version, stay open); Vice Drift Cam's and ViceMenu's stay.
+-- (the older ones, which don't give their version, stay open); ViceDriftCam's and ViceMenu's stay.
 local shuts = {}
-local camMenu  -- when Vice Drift Cam's was last seen open (nil: it isn't). Another mod's "closed" doesn't end it
+local camMenu  -- when ViceDriftCam's was last seen open (nil: it isn't). Another mod's "closed" doesn't end it
 local function walled()
   if camMenu then return true end
   for by in pairs(MENUS.open) do
@@ -598,7 +598,7 @@ local function menuHeard(v, open)
     menuSay(false)
   end
 end
--- Vice Drift Cam says nothing of its menu: that is open while it keeps all of a menu's buttons from the game.
+-- ViceDriftCam says nothing of its menu: that is open while it keeps all of a menu's buttons from the game.
 local CAM_MENU = 1 << 11 | 1 << 12 | 1 << 13 | 1 << 14 | 1 << 0 | 1 << 1  -- (the arrows, Cross, Circle)
 local function camMenuIs(open)
   if (camMenu ~= nil) == open then return end
@@ -638,7 +638,7 @@ C.onPlugin = {}  -- told when the plugin says hello: (is it the first time)
 -- ---- the mods it lives beside --------------------------------------------------------------------------------------
 
 -- ViceUnleashed has these wheelies built in: two of them would push one car twice, so this one does nothing beside it.
--- Vice Shift has a camera for cars of its own, at the same place in the game: the wheelies work beside it, and this
+-- ViceShift has a camera for cars of its own, at the same place in the game: the wheelies work beside it, and this
 -- mod's wheelie camera rests. Both are known by what they say, and by ViceHook's list of the mods that run.
 local function beside(name)
   if C.rival then return end
@@ -660,12 +660,12 @@ function C.lookAround(now)
   local ok, list = pcall(vh.imports)
   if not ok or type(list) ~= "table" then return end
   if list["viceunleashed"] then beside("ViceUnleashed") elseif list["vice-throttle"] then beside("Vice Throttle") end
-  if list["vice-shift"] then camera("Vice Shift") end
+  if list["vice-shift"] then camera("ViceShift") end
 end
 for _, word in ipairs({"hello", "state", "shown", "chase"}) do
   vh.on("viceunleashed:" .. word, function() beside("ViceUnleashed") end)
   vh.on("vicethrottle:" .. word, function() beside("Vice Throttle") end)
-  vh.on("viceshift:" .. word, function() camera("Vice Shift") end)
+  vh.on("viceshift:" .. word, function() camera("ViceShift") end)
 end
 
 C.helloAt = vh.ticks()

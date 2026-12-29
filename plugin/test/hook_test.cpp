@@ -1089,7 +1089,7 @@ static void chaseTests() {
         chaseYaw(noseYaw(d)), frame(10);
         CHECK(g_chaseIn && g_follow[0].thunk == thunk, "asked again: in again, through the same thunk");
     }
-    // Vice Drift Cam's camera comes on: out at once, and kept out for half a second
+    // ViceDriftCam's camera comes on: out at once, and kept out for half a second
     {
         onDriftCam("vicedriftcam:neck", "{\"in\":0,\"look\":0}", nullptr);
         CHECK(g_chaseIn, "its in-car view off: nothing to make way for");
@@ -1101,7 +1101,7 @@ static void chaseTests() {
         CHECK(g_chaseIn, "then in again");
         for (int i = 0; i < 80; i++) frame(10);
     }
-    // Vice Drift Cam was first: ours over its, and its back after
+    // ViceDriftCam was first: ours over its, and its back after
     {
         static uint8_t itsCode[16];
         const auto thunkOf = [](uint8_t* at, size_t op, const uint8_t* code, size_t n) {
@@ -1116,9 +1116,9 @@ static void chaseTests() {
         uint8_t itsA[5], itsB[5], itsL[5];
         memcpy(itsA, a, 5), memcpy(itsB, b, 5), memcpy(itsL, lens, 5);
         const auto its = [&] { return !memcmp(itsA, a, 5) && !memcmp(itsB, b, 5) && !memcmp(itsL, lens, 5); };
-        CHECK(has(fresh(), "another mod") && its(), "the same code of a mod that isn't Vice Drift Cam: left alone");
+        CHECK(has(fresh(), "another mod") && its(), "the same code of a mod that isn't ViceDriftCam: left alone");
         g_testPlugin = L"ViceDriftCam.asi", g_testCode = itsCode;
-        CHECK(fresh() == nullptr && g_chaseIn && g_lensIn && memcmp(itsA, a, 5) != 0, "Vice Drift Cam's: ours go over them");
+        CHECK(fresh() == nullptr && g_chaseIn && g_lensIn && memcmp(itsA, a, 5) != 0, "ViceDriftCam's: ours go over them");
         d.frame(0, 0, 0), gameFollow(d);
         finalizeAt(kFollowCallA);
         CHECK(passedOnAt(kFollowCallA), "and lead straight on to the game's function, its code not run");

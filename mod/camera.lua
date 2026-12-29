@@ -225,7 +225,7 @@ local ONE = {WAIT = 2000, GAP = 400,
 function M.why()
   if C.camsBy() then return nil end  -- (it shows: that mod places it)
   if C.camOwner then return C.camOwner .. " has the camera", C.camOwner .. " places the car's camera" end
-  if C.driftCam then return "Vice Drift Cam has it", "Vice Drift Cam shows a camera of its own" end
+  if C.driftCam then return "ViceDriftCam has it", "ViceDriftCam shows a camera of its own" end
   if C.plugin == nil then return nil end
   if C.plugin == false then return "needs ViceDrag.asi", "ViceDrag.asi is missing" end
   if C.pluginInfo.rule ~= true then
