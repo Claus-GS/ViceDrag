@@ -1,20 +1,24 @@
 # Changelog
 
+## 1.0.4
+
+- **My mods' names are one word now**, here too: ViceShift, ViceDriftCam and so on. Nothing else has changed.
+
 ## 1.0.3
 
-- One menu at a time beside Vice Drift Cam and the gears-only mod too. Opening this one shuts another Vice mod's menu;
-  over Vice Drift Cam's or ViceMenu's it doesn't open.
+- One menu at a time beside ViceDriftCam and the gears-only mod too. Opening this one shuts another Vice mod's menu;
+  over ViceDriftCam's or ViceMenu's it doesn't open.
 
 ## 1.0.2
 
-- Works beside Vice Drift Cam. The wheelie camera rests while the drift camera or the in-car view is on, and shows while
+- Works beside ViceDriftCam. The wheelie camera rests while the drift camera or the in-car view is on, and shows while
   you use the game's own camera. The two plugins no longer get in each other's way, whichever comes first.
 
 ## 1.0.1
 
 - The menu is on R1 + D-pad left now, so it is on no other Vice mod's buttons. F3 is the same.
-- Beside Vice Shift 1.8.0 the wheelie camera works: Vice Shift places it, with the settings made here.
-- Letting Vice Shift's clutch go launches the car as well.
+- Beside ViceShift 1.8.0 the wheelie camera works: ViceShift places it, with the settings made here.
+- Letting ViceShift's clutch go launches the car as well.
 - One menu at a time: this one shuts when another Vice mod's opens.
 
 ## 1.0.0

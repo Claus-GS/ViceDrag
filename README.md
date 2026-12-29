@@ -25,7 +25,7 @@ Everything else is in the zip.
 Close the game first. From a command prompt in ViceHook's folder:
 
 ```
-install.bat -Mod path\to\ViceDrag-1.0.3.zip
+install.bat -Mod path\to\ViceDrag-1.0.4.zip
 ```
 
 By hand: copy `asi\ViceDrag.asi` into the mods folder (the one with `ViceHook.dll`), and the folder `scripts\vicedrag` into
@@ -66,12 +66,12 @@ The keys, the dial's place and a few more things are in `config.lua`. Save it an
 ## With other mods
 
 - **ViceUnleashed**: ViceDrag does nothing beside it and tells you so.
-- **Vice Shift**: the wheelies work. From version 1.8.0 Vice Shift places the wheelie camera too, with your settings from
+- **ViceShift**: the wheelies work. From version 1.8.0 ViceShift places the wheelie camera too, with your settings from
   this menu, and letting its clutch go launches the car as well. With an older one the wheelie camera stays off, because
-  Vice Shift has a car camera of its own.
-- **Vice Drift Cam**: works beside it. While its drift camera or its in-car view is on you keep that view. Switch to the
+  ViceShift has a car camera of its own.
+- **ViceDriftCam**: works beside it. While its drift camera or its in-car view is on you keep that view. Switch to the
   game's own camera there (F11, or D-pad up held) and the wheelie camera shows.
-- **Vice Wheelie**: works beside it. That one is for bikes, this one is for cars.
+- **ViceWheelie**: works beside it. That one is for bikes, this one is for cars.
 
 ## If something is wrong
 

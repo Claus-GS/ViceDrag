@@ -47,13 +47,13 @@ test("ViceUnleashed heard in the middle of a wheelie: let go at once", function(
   eq(w.cams(), cams)
 end)
 
-test("Vice Shift there too: the wheelies work, the wheelie camera rests", function()
+test("ViceShift there too: the wheelies work, the wheelie camera rests", function()
   fake.imports["vice-shift"] = {}
   local w = sim()
   launch(w)
   ok(w.st.turnPushes > 0 and state().bike.wheelie, "up")
   eq(w.cams(), 0)
-  eq(state().camOwner, "Vice Shift")
+  eq(state().camOwner, "ViceShift")
   fake.pad_state = {}
   w.step(400, 0, 1)
   fake.press("F3")
@@ -61,7 +61,7 @@ test("Vice Shift there too: the wheelies work, the wheelie camera rests", functi
   ok(w.label("Wheelie camera: Resting"), table.concat(w.rows(), " | "))
 end)
 
-test("Vice Wheelie there too: nothing changes", function()
+test("ViceWheelie there too: nothing changes", function()
   fake.imports["vice-wheelie"] = {}
   local w = sim()
   launch(w)
@@ -214,7 +214,7 @@ test("the other mod's camera comes in the middle of a wheelie: this one lets go 
   ok(last("vicedrag:chase"):find('"on":0', 1, true), last("vicedrag:chase"))
 end)
 
-test("cams false: an older Vice Shift's rule stays, alone this mod's own camera", function()
+test("cams false: an older ViceShift's rule stays, alone this mod's own camera", function()
   local w = sim()
   gears(false)
   launch(w)
@@ -346,7 +346,7 @@ test("beside ViceUnleashed nothing is said to the others", function()
   eq(count("vicedrag:state"), b)
 end)
 
-test("Vice Drift Cam's drift camera or in-car view on: this mod's camera rests, and shows once it is off", function()
+test("ViceDriftCam's drift camera or in-car view on: this mod's camera rests, and shows once it is off", function()
   for name, words in pairs({chase = {'{"on":1}', '{"on":0}'}, neck = {'{"in":1,"look":0}', '{"in":0,"look":0}'}}) do
     fake.reset()
     local w = sim()
@@ -374,7 +374,7 @@ test("Vice Drift Cam's drift camera or in-car view on: this mod's camera rests, 
   end
 end)
 
-test("Vice Drift Cam there with the game's own camera on: this mod's camera shows", function()
+test("ViceDriftCam there with the game's own camera on: this mod's camera shows", function()
   local w = sim()
   fake.event("vicedriftcam:state", '{"hide":0,"up":1}')
   fake.event("vicedriftcam:chase", '{"on":0}')
@@ -382,7 +382,7 @@ test("Vice Drift Cam there with the game's own camera on: this mod's camera show
   ok(w.cams() > 0)
 end)
 
-test("beside Vice Manual: its clutch launches, and this mod's own camera shows", function()
+test("beside ViceManual: its clutch launches, and this mod's own camera shows", function()
   local w = sim()
   local power = w.st.accel
   local function manual(clutch) fake.event("vicemods:gears", '{"by":"vice-manual","cams":false,"clutch":' .. clutch .. '}') end
@@ -414,7 +414,7 @@ test("a mod whose menu shuts for another's: this one opens over it", function()
   ok(not w.menuUp(), "not over ViceMenu's")
 end)
 
-test("Vice Drift Cam's menu, which says nothing: this one shuts for it and stays shut until it has gone", function()
+test("ViceDriftCam's menu, which says nothing: this one shuts for it and stays shut until it has gone", function()
   local w = sim()
   local function cam(hide) fake.event("vicedriftcam:state", '{"hide":' .. hide .. ',"up":1}') end
   local ALL = 1 << 11 | 1 << 12 | 1 << 13 | 1 << 14 | 3
@@ -430,7 +430,7 @@ test("Vice Drift Cam's menu, which says nothing: this one shuts for it and stays
   fake.event("menu_closed", '{"by":"vice-shift"}')
   w.step(1, 0, 0)
   press()
-  ok(not w.menuUp(), "another mod's closed: Vice Drift Cam's is still there")
+  ok(not w.menuUp(), "another mod's closed: ViceDriftCam's is still there")
   cam(0)
   w.step(1, 0, 0)
   press()

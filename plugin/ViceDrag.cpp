@@ -369,7 +369,7 @@ struct CallSite {
     const uint8_t* bytes;  // as the game has them
     uint8_t now[5];        // with our thunk
     bool in;
-    uint8_t was[5];        // as they were before ours: the game's, or Vice Drift Cam's
+    uint8_t was[5];        // as they were before ours: the game's, or ViceDriftCam's
     const void* whose;     // (its code that they lead to; null: the game's)
     uint8_t* thunk;        // made once and kept for the life of the process: a thread may be on its way through
 };
@@ -377,7 +377,7 @@ CallSite g_follow[2] = {{kFollowCallA, kFollowBytesA, {}, false, {}, nullptr, nu
                         {kFollowCallB, kFollowBytesB, {}, false, {}, nullptr, nullptr}};
 CallSite g_lensSite = {kLensStore, kLensBytes, {}, false, {}, nullptr, nullptr};
 constexpr size_t kCameraCallback = 60, kLensCallback = 56;  // where in the thunks the address of the code they call is
-constexpr ULONGLONG kYieldMs = 500;  // Vice Drift Cam's camera heard of so lately: this one keeps away
+constexpr ULONGLONG kYieldMs = 500;  // ViceDriftCam's camera heard of so lately: this one keeps away
 ULONGLONG g_yieldAt;                 // (0: never)
 bool g_chaseIn, g_lensIn;
 const char* g_chaseWhy;
@@ -592,7 +592,7 @@ bool swapFive(uint8_t* at, const uint8_t* have, const uint8_t* want) {
     return swapHead(cell, with(a, off, want, head), held);
 }
 
-// Vice Drift Cam changes the same three places and leaves them so once its drift camera has shown, and it gives up for
+// ViceDriftCam changes the same three places and leaves them so once its drift camera has shown, and it gives up for
 // good if it finds them changed. So ours are in only while the wheelie camera shows, over the drift camera's if they are
 // there, and what was there comes back after. While ours are in, the drift camera's code isn't run: the two never show
 // at once (g_yieldAt), and the way on is straight to the game's own.
@@ -601,7 +601,7 @@ bool driftCams(const void* code) {
     return its && GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
                                      static_cast<const wchar_t*>(code), &m) && m == its;
 }
-// The code of Vice Drift Cam's that the changed five bytes B at AT lead to, or null. Its thunk has to be, byte for byte,
+// The code of ViceDriftCam's that the changed five bytes B at AT lead to, or null. Its thunk has to be, byte for byte,
 // the one MAKE gives for that code (CALLBACK: where in it the code's address is): then it is known what it does.
 template <class Make> const void* driftCamThere(const uint8_t* at, const uint8_t* b, uint8_t op, size_t callback, Make make) {
     if (b[0] != op) return nullptr;
@@ -708,7 +708,7 @@ const char* hookChase() {
     static bool saidReady, saidOver;  // (the hooks come and go with the camera: said once)
     if (g_follow[0].whose && !saidOver) {
         saidOver = true;
-        log("Vice Drift Cam has the same camera calls: ours go over its while the wheelie camera shows, and its come back after");
+        log("ViceDriftCam has the same camera calls: ours go over its while the wheelie camera shows, and its come back after");
     }
     if (saidReady) return nullptr;
     saidReady = true;
@@ -723,7 +723,7 @@ const char* hookChase() {
 void chaseTick(Ent car, bool driving, ULONGLONG now) {
     static ULONGLONG sentAt;
     static bool saidPlaced;
-    // (nothing asked, or not for a second; or Vice Drift Cam has its own camera on)
+    // (nothing asked, or not for a second; or ViceDriftCam has its own camera on)
     if (!driving || now - g_chaseAt.load(std::memory_order_relaxed) >= 1000 || (g_yieldAt && now - g_yieldAt < kYieldMs)) {
         g_chaseCar.store(nullptr, std::memory_order_release);
         if (g_chaseIn) unhookChase();
@@ -852,8 +852,8 @@ void onChase(const char*, const char* json, void*) {
     g_chaseAt.store(GetTickCount64(), std::memory_order_relaxed);
 }
 void onHello(const char*, const char*, void*) { sayHello(); }
-// Vice Drift Cam works a camera of its own. ViceHook hands an event to everyone who hears it before any plugin's next
-// frame: so the game's code is as it should be by the time Vice Drift Cam looks at it.
+// ViceDriftCam works a camera of its own. ViceHook hands an event to everyone who hears it before any plugin's next
+// frame: so the game's code is as it should be by the time ViceDriftCam looks at it.
 void onDriftCam(const char* name, const char* json, void*) {
     if (json && strstr(name, "neck") && !(field(json, "in", 0) > 0)) return;
     g_yieldAt = GetTickCount64();
