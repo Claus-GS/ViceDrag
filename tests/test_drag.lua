@@ -146,6 +146,40 @@ test("the wheelie camera: from the launch, low and to the side, and gone after",
   eq(w.cam().on, 0, "the game's own again")
 end)
 
+test("R3 in the wheelie camera looks behind softly, and back from the frame it is let go of", function()
+  local w = sim({drag_difficulty = 1})
+  launch(w)
+  drive(w, 1.5)
+  local side = math.rad(30)
+  local function near(a, b, s) ok(a and math.abs(a - b) < 1e-3, s .. ": " .. tostring(a)) end
+  near(w.cam().look, side, "its own place") eq(w.cam().soft, 0, "the slow way there is as it was")
+  fake.pad_state.rs = true
+  drive(w, 0.05)
+  near(math.abs(w.cam().look), math.pi, "behind") near(w.cam().looks, 0.79, "there") eq(w.cam().soft, 1, "softly")
+  drive(w, 0.2)
+  fake.pad_state.rs = nil
+  drive(w, 1 / 60 + 1e-6)
+  near(w.cam().look, side, "back at once") near(w.cam().looks, 0.67, "a little quicker") eq(w.cam().soft, 1, "softly")
+  -- the thumb that clicked it is still on the stick: a flick to its end is no look to a side
+  for _, x in ipairs({0.1, 0.7, 1, 1, 0.9, 0.4, -0.8, -1, 0.2, 0}) do
+    fake.pad_state.rx = x
+    drive(w, 1 / 60 + 1e-6)
+    near(w.cam().look, side, "the stick at " .. x)
+  end
+  -- pushed over and held there it is one, on the way back too
+  fake.pad_state.rs = true drive(w, 0.1) fake.pad_state.rs = nil
+  fake.pad_state.rx = 1
+  local n = 0
+  repeat n = n + 1 drive(w, 1 / 60 + 1e-6) until math.abs(w.cam().look + math.pi / 2) < 1e-3 or n > 90
+  ok(n >= 14 and n <= 17, "after a quarter of a second: " .. n .. " frames")
+  fake.pad_state.rx = 0
+  drive(w, 0.05)
+  near(w.cam().look, side, "and let go of") eq(w.cam().soft, 0, "a look to a side is as it was")
+  fake.pad_state.rx = -1
+  drive(w, 1 / 60 + 1e-6)
+  near(w.cam().look, math.pi / 2, "later on a push is a look at once")
+end)
+
 -- BOX: {width, length, metres from its middle to its back, lowest, highest}
 local function camOn(box, changes)
   fake.reset()

@@ -21,6 +21,8 @@ local S = {
   one = nil,                    -- the camera is on (or being asked for)
   swing = nil, easedAim = nil,  -- this side's own swing: {y = yaw, v = its turning speed}, and the aim it follows
   snap = nil, lookS = nil,      -- the look on top of it (behind, a side, the wheelie's angle), and its pace
+  lookSoft = nil,               -- it is the look behind, or the way back from there
+  clicked = nil, pushed = 0,    -- seconds left of the way back after R3, and how long the stick has been pushed over
   grade = nil, ride = nil,      -- the road's slope, and how high this car sits
 }
 
@@ -36,7 +38,11 @@ local H = {
   DEAD_SLIDE = math.rad(6), DEAD_STRAIGHT = math.rad(1), DEAD_OFF = math.rad(1),
   -- a look to the side with the right stick: its angle, and the stick past
   SIDE = math.rad(90), SIDE_IN = 0.6, SIDE_OUT = 0.35,
-  LOOK_S = 0.3, BACK_S = 0.5,  -- seconds a look to a side and the look behind take
+  LOOK_S = 0.3,                -- seconds a look to a side takes
+  -- the look behind, and the way back: as ViceUnleashed has them, whose plugin lets them take hold bit by bit too
+  -- ("soft": plugin/chasefx.h). After the way back the stick is the player's again HOME_S later, or once it has been
+  -- pushed over for PUSH_S
+  BEHIND_S = 0.79, AHEAD_S = 0.67, HOME_S = 0.25, PUSH_S = 0.25,
   REAR = 1.3,                  -- metres from a car's middle to its back axle, about
   -- a launch teaches no slope up to the first of these speeds (m/s; the car sinks on its springs), all of it from the
   -- second
@@ -47,7 +53,7 @@ local RESPAWN_TURN = math.rad(50)  -- or turned this far in one tick, standing
 
 -- The camera let go: the plugin eases the view back to the game's own
 local function camOff()
-  S.swing, S.easedAim, S.prevNose, S.snap, S.lookS, S.dragLook = nil, nil, nil, nil, nil, nil
+  S.swing, S.easedAim, S.prevNose, S.snap, S.lookS, S.dragLook, S.clicked = nil, nil, nil, nil, nil, nil, nil
   if S.one then
     S.one = nil
     pcall(vh.emit, C.EV .. "chase", {on = 0})
@@ -257,8 +263,8 @@ end
 
 local ONE = {WAIT = 2000, GAP = 400,
   -- what of the word stays as it is from frame to frame
-  STAY = {"looks", "glide", "dist", "height", "aim", "fov", "swing", "lag", "ease", "far", "dead", "din", "still",
-    "quiet", "turn", "dslide", "straight", "doff", "walls", "top"}}
+  STAY = {"looks", "soft", "glide", "dist", "height", "aim", "fov", "swing", "lag", "ease", "far", "dead", "din",
+    "still", "quiet", "turn", "dslide", "straight", "doff", "walls", "top"}}
 
 -- Why the camera isn't placed: in a few words for the menu, and in full for the log. Nothing when it is placed, or
 -- when nothing is known against it yet.
@@ -303,6 +309,7 @@ local function word(now, sw, snap)
   end
   m.yaw, m.rate, m.look, m.anew = wrap(sw.y + (snap or 0)), sw.v, snap or 0, O.anew
   m.looks, m.glide = S.lookS or H.LOOK_S, H.DRAG_S  -- (seconds to swing round to a look; to a new distance or height)
+  m.soft = S.lookSoft and 1 or 0  -- (the look behind, and back from there: it takes hold bit by bit)
   m.dist, m.height, m.aim = place()
   m.fov = FOV
   m.walls, m.top = cfg.cam_walls and 1 or 0, S.box and clamp(S.box.top, 0.3, 12) or 0
@@ -390,23 +397,32 @@ local function camTick(fv, dt, pad, now)
     S.noseRate = (S.noseRate or 0) + (rate - (S.noseRate or 0)) * math.min(1, dt * 10)
   end
   S.prevNose = nose
-  -- the right stick looks straight left or right (an arrow held: the stick is the game's)
+  -- R3 looks behind, and the right stick straight left or right (an arrow held: both are the game's). R3 is clicked
+  -- with the thumb that has the stick, which isn't still as it is let go of: until the view is ahead again the stick
+  -- does nothing, unless it is pushed over and held there.
+  local behind = pad ~= nil and pad.rs == true and not C.navLook
   local sx = pad and not C.navLook and tonumber(pad.rx) or 0
+  if behind then
+    S.clicked, S.pushed = H.AHEAD_S + H.HOME_S, 0
+  elseif S.clicked then
+    S.clicked, S.pushed = S.clicked - dt, math.abs(sx) >= H.SIDE_IN and S.pushed + dt or 0
+    if S.clicked <= 0 or S.pushed >= H.PUSH_S then S.clicked = nil else sx = 0 end
+  end
   if math.abs(sx) >= H.SIDE_IN then S.side = sx > 0 and -1 or 1 elseif math.abs(sx) < H.SIDE_OUT then S.side = 0 end
   if not S.one and not camAllowed(now) then return end
   -- where to look from
   local tw, slide = swingTarget(nose, S.tvx, S.tvy)
   tw = dead(tw, dt, math.abs(slide) < H.DEAD_SLIDE and math.abs(S.noseRate or 0) < H.DEAD_TURN)
   local tv = math.sqrt(S.tvx * S.tvx + S.tvy * S.tvy)
-  -- A look is an angle added to where the camera looks from, which the plugin swings round to and back from: R3 looks
-  -- behind and wins over a side; with neither, the wheelie camera's own place to the car's side, a slow one.
-  local behind = pad ~= nil and pad.rs == true and not C.navLook
+  -- A look is an angle added to where the camera looks from, which the plugin swings round to and back from: behind
+  -- wins over a side; with neither, the wheelie camera's own place to the car's side, a slow one.
   local snap = behind and math.pi or (S.side or 0) ~= 0 and S.side * H.SIDE or nil
   local round = drag == "run" and cfg.drag_cam_angle ~= 0 and math.rad(cfg.drag_cam_angle) or nil
   local slow = not snap and (round or S.dragLook) ~= nil and (S.snap == nil or S.snap == S.dragLook)
   if not snap then snap, S.dragLook = round, round end
   if snap ~= S.snap or not S.lookS then
-    S.lookS = (behind or S.snap == math.pi) and H.BACK_S or slow and H.DRAG_S or H.LOOK_S
+    S.lookSoft = behind or S.snap == math.pi
+    S.lookS = S.lookSoft and (behind and H.BEHIND_S or H.AHEAD_S) or slow and H.DRAG_S or H.LOOK_S
     S.snap = snap
   end
   -- at speed the aim is eased into the spring, so a swing starts and ends softly
