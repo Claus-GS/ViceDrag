@@ -73,7 +73,7 @@ cat > "$STAGE/vicemod.json" <<JSON
 JSON
 cp build/ViceDrag.asi "$STAGE/asi/"
 cp mod/config.lua mod/manifest.ini mod/README.md LICENSE NOTICE.md "$STAGE/scripts/vicedrag/"
-for f in main core settings keys letters panel drag camera menu; do
+for f in main core settings keys letters panel drag bumper camera menu; do
   cp "mod/$f.lua" "$STAGE/scripts/vicedrag/"
   "$LUA" -e "assert(loadfile('$STAGE/scripts/vicedrag/$f.lua'))" < /dev/null
 done

@@ -82,12 +82,14 @@ test("the menu: F3 and R1 + D-pad left, every page, and a slider that is kept", 
   fake.press("F3")
   w.step(3, 0, 0)
   ok(w.menuUp(), "F3 opens it")
-  for _, r in ipairs({"Difficulty", "Wheelie angle", "Wheelie steering", "Flip over when too far back", "Wheelie camera",
+  for _, r in ipairs({"Difficulty", "Wheelie angle", "Wheelie steering", "Bumper and flip", "Wheelie camera",
       "Balance dial", "Wheelie length", "Options"}) do ok(w.label(r), "row " .. r .. ": " .. table.concat(w.rows(), " | ")) end
   w.key("DOWN")
   w.key("RIGHT")
   ok(w.label("Wheelie angle: 15\u{B0}"), "a step: " .. table.concat(w.rows(), " | "))
   ok(w.go("Wheelie camera") and w.label("Distance: 5.5 m"), "the camera's page: " .. table.concat(w.rows(), " | "))
+  ok(w.go("Bumper and flip") and w.label("Bumper height: 0 m") and w.label("Flip over when too far back"),
+    "the bumper's page: " .. table.concat(w.rows(), " | "))
   ok(w.go("Options") and w.label("Reset all settings"), "the options")
   w.click("Reset all settings")
   w.click("Sure? Press again")

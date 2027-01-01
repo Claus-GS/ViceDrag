@@ -10,6 +10,7 @@ M.DEFAULTS = {
   mod_on = true, key_menu = "F3", pad_menu = "rb+left",
   -- the wheelie
   drag_angle = 14, drag_difficulty = 4, drag_steering = 1.0, drag_flip = false, soft_set_down = true,
+  drag_bumper = true, drag_bumper_height = 0, drag_damage = true,
   invert_stick = false, key_lean_back = "Z", key_lean_forward = "T",
   -- the wheelie camera
   drag_cam = true, drag_cam_angle = 30, drag_cam_distance = 5.5, drag_cam_height = 0.5,
@@ -25,14 +26,15 @@ M.DEFAULTS = {
 -- What each number may be. The menu's sliders use the same, so opening the menu never changes a value by itself.
 M.RANGES = {
   drag_angle = {8, 45}, drag_difficulty = {1, 10}, drag_steering = {0, 2}, drag_cam_angle = {-90, 90},
-  drag_cam_distance = {3, 12}, drag_cam_height = {0, 3},
+  drag_cam_distance = {3, 12}, drag_cam_height = {0, 3}, drag_bumper_height = {-0.15, 0.3},
   dial_scale = {0.5, 2}, dial_x = {0.05, 0.95}, dial_y = {0.05, 0.95},
 }
 local WHOLE = {"drag_difficulty"}
 
 -- What the menu changes and store.json keeps. Anything else in the store's "menu" is passed over.
 M.MENU_KEYS = {}
-for k in ([[mod_on drag_angle drag_difficulty drag_steering drag_flip drag_cam drag_cam_angle drag_cam_distance
+for k in ([[mod_on drag_angle drag_difficulty drag_steering drag_flip drag_bumper drag_bumper_height drag_damage
+  drag_cam drag_cam_angle drag_cam_distance
   drag_cam_height cam_fit cam_walls balance_dial wheelie_length]]):gmatch("%S+") do
   M.MENU_KEYS[k] = true
 end

@@ -13,6 +13,7 @@
 local C = require("core")
 local SET = require("settings")
 local keys = require("keys")
+local BUMPER = require("bumper")
 local cfg, HAS, try = SET.cfg, C.HAS, C.try
 local TAG = C.TAG
 
@@ -94,6 +95,12 @@ local function orient(car)
   return {x = p.x, y = p.y, z = p.z or 0}, F, R, U
 end
 
+-- where the car is and its axes, in one table
+local function axes(car)
+  local pos, F, R, U = orient(car)
+  return pos and {pos = pos, F = F, R = R, U = U}
+end
+
 local function turned(F0, R0, U0, F, R, U)
   return {
     p = math.asin(clamp((dot(F, U0) - dot(U, F0)) / 2, -1, 1)),
@@ -146,6 +153,8 @@ local function pitchRamp(car, goal, rate, dt)
   end
   local step = rate * dt
   pc.target = pc.target + clamp(goal - pc.target, -step, step)
+  -- (and never into the road with its tail, but for a car that is to go over)
+  if not S.loopOut then goal = BUMPER.limit(goal) end
   -- (a car steeper than asked is brought back harder than one is lifted)
   local lead = math.abs(S.pitch) > math.abs(goal) and PC.LEAD_DOWN or PC.LEAD
   pc.target = clamp(pc.target, S.pitch - lead, S.pitch + lead)
@@ -165,6 +174,7 @@ local function pitchRamp(car, goal, rate, dt)
   S.restFor = math.max(0, (S.restFor or 0) - dt)
   if S.restFor > 0 then return end
   local u = clamp(alpha * dt / CAR.gain, -GROUND_MOST, GROUND_MOST)
+  if not S.loopOut then u = clamp(BUMPER.ease(u, CAR.gain, S.pitch, S.w.p, dt), -GROUND_MOST, GROUND_MOST) end
   local hard = math.abs(pc.last or 0) > 0.1
   local wrong = hard and (math.abs(S.w.r) > 1.5 or (e * S.w.p < 0 and math.abs(S.w.p) > 1.5 and math.abs(e) > 10 * RAD))
   pc.bad = wrong and (pc.bad or 0) + dt or math.max(0, (pc.bad or 0) - dt * 0.5)
@@ -422,7 +432,7 @@ local function stickY(pad)
   return ly  -- > 0: pulled back
 end
 
-local function balancePoint() return cfg.drag_angle * RAD end
+local function balancePoint() return BUMPER.middle(cfg.drag_angle * RAD, meterSpan) end
 
 local function wobble(t, seed)
   return 0.55 * math.sin(t * 1.7 + seed) + 0.3 * math.sin(t * 3.1 + seed * 2.3) + 0.15 * math.sin(t * 5.3 + seed * 0.7)
@@ -765,6 +775,7 @@ end
 
 local function setUp(car, me)
   SAVE.now()
+  BUMPER.reset()
   local v = C.vehicle(car, me)
   S.name, S.can, S.drag = v.name, v.kind == "car" and v.sure and not v.skip, nil
   S.wh, S.setDown, S.loopOut, S.prevO, S.vz = nil, nil, nil, nil, 0
@@ -900,6 +911,7 @@ function DRAG.tick(now, car)
     if not DRAG.launched(now, car, throttle, brake) then
       C.dragSet = S.drag ~= nil
       if S.unsaved and S.drag then SAVE.now() end  -- (standing on both pedals: a write isn't felt)
+      if S.drag and cfg.drag_bumper then BUMPER.measure(car, axes(car), S.name) end
       return
     end
     S.drag = {goAt = now}
@@ -910,12 +922,14 @@ function DRAG.tick(now, car)
   end
   local d = S.drag
   if d.afterAt then
+    BUMPER.finish()
     if now - d.afterAt >= DRAG.AFTER_MS then S.drag = nil recWrite() else C.drag = "after" end
     return
   end
   local dt = clock.dt(now)
   if not motion(car, now, dt) then return end
   C.drag = "run"
+  BUMPER.look(now, dt, car, S.prevO, S.pitch, S.w.p)
   KEYS.tick(now, dt, pad, throttle)
   S.pcUsed = false
   -- (up, the wheelie has it in the same frame: a frame without a push would forget what holds the front)
@@ -933,6 +947,7 @@ function DRAG.tick(now, car)
 end
 
 local function leave()
+  BUMPER.finish()
   S.ready, S.drag, C.drag, C.wheelie = false, nil, nil, false
   S.wh, S.setDown, S.loopOut, S.pc, S.pushed = nil, nil, nil, nil, nil
   SAVE.now()
@@ -988,6 +1003,7 @@ function M.state()
     drag = C.drag or S.drag and S.drag.armed and "armed" or nil,
     wheelie = S.wh ~= nil, needle = S.wh and S.wh.b, spot = S.wh and S.wh.c, distance = S.wh and S.wh.dist,
     hold = S.wh and S.wh.hold, dial = S.wh and (S.wh.b or S.wh.upB), target = S.pc and S.pc.target,
+    bumper = BUMPER.stop, bumperGap = BUMPER.gap, scraping = BUMPER.touching,
     keys = S.keys == true, lean = S.keyLean, steering = S.steer and S.steer.want,
     shown = sh and {metres = sh.m, lost = sh.lost, best = sh.best == true}, best = S.best,
   }

@@ -10,10 +10,15 @@ return {
   -- up. Keep the bright dot in the green on the dial: throttle = up, brake = down (the save when it is going over), and
   -- the left stick trims it (back = up, forward = down).
   drag_difficulty = 4,       -- how hard it is to keep, 1 (holds itself on the throttle) to 10 (all yours)
-  drag_angle = 14,           -- the angle at the middle of the dial (degrees nose up, 8 to 45). Over some 20 most cars
-                             -- should touch the ground with the back bumper
+  drag_angle = 14,           -- the angle at the middle of the dial (degrees nose up, 8 to 45). On a car whose
+                             -- bumper would be in the road there it is less
   drag_steering = 1,         -- how much the car is helped round a bend with its front up (0 to 2)
   drag_flip = false,         -- true: too far back and the car goes over. false: the front only drops
+  drag_bumper = true,        -- the back bumper stops on the road: the nose goes no higher than that, and a car
+                             -- that sits low has its dial turned down to fit. Needs ViceHook 0.32 or newer
+  drag_bumper_height = 0,    -- metres (-0.15 to 0.3): raise it if the bumper still goes into the road, lower it if the
+                             -- car stops short of it
+  drag_damage = true,        -- a hard hit on the bumper, or leaning on it, costs the car body health
   soft_set_down = true,      -- the front is set down after a wheelie, not dropped
   invert_stick = false,      -- the stick the other way round
   key_lean_back = "Z",       -- on the keyboard: lifts the front

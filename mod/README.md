@@ -55,9 +55,11 @@ air.
 ## The menu
 
 - **Difficulty**, 1 to 10. At 1 it nearly holds itself. Start low.
-- **Wheelie angle**: how high the nose rides. Over 20 most cars should scrape the back bumper.
+- **Wheelie angle**: how high the nose rides. A car whose bumper would be in the road rides lower.
 - **Wheelie steering**: how well the car turns with its front up.
-- **Flip over when too far back**: off when you install it. On, the car can go right over.
+- **Bumper and flip**: the back bumper stops on the road, and a hard hit or a long scrape costs body health. Still in the
+  road, or stopping too early? Move **Bumper height**. **Flip over when too far back** is here too: off when you install
+  it. On, the car can go right over.
 - **Wheelie camera**: on or off, distance, height and angle. **Fit to vehicle** sits it further back and higher on a
   truck, and **Avoid walls** keeps it out of walls, roofs and the ground.
 - **Balance dial** and **Wheelie length**: what is shown on the screen.
