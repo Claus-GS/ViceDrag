@@ -65,12 +65,12 @@ local function rideKnown(name)
     RIDES = type(t) == "table" and t or {}
   end
   local h = name and RIDES[name]
-  return type(h) == "number" and h == h and h >= 0.1 and h <= 1.5 and h or nil
+  return type(h) == "number" and h == h and h >= 0.1 and h <= 2.5 and h or nil
 end
 local function rideTick()
   if S.rideDone or not S.car or not S.onWheels or S.speed > 8 then return end
   local h = try("ENTITY::GET_ENTITY_HEIGHT_ABOVE_GROUND", S.car, true)
-  if type(h) ~= "number" or h ~= h or h < 0.1 or h > 1.5 then return end
+  if type(h) ~= "number" or h ~= h or h < 0.1 or h > 2.5 then return end
   S.rideAt = S.rideAt or {}
   S.rideAt[#S.rideAt + 1] = h
   if #S.rideAt >= 60 then
