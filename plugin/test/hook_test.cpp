@@ -21,6 +21,10 @@ static int g_failed;
         if (c) printf("pass %s\n", what);                                 \
         else printf("FAIL %s (line %d)\n", what, __LINE__), g_failed++;  \
     } while (0)
+static const char* words(const char* format, double a = 0, double b = 0) {  // for a CHECK's text with numbers in it
+    static char text[400];
+    return snprintf(text, sizeof(text), format, a, b), text;
+}
 
 static int32_t i32(const uint8_t* p, size_t at) {
     int32_t v;
@@ -804,6 +808,67 @@ static void chaseTests() {
             look(kPi, ",\"looks\":0.5", 90);
             CHECK(half > 169 && half < 180 && mostStep < 11 && std::fabs(round - 180) < 0.02 && good,
                   "at half a second (the view behind when backing up): all but there in half a second, under 11 degrees a frame");
+            // His word (Jan 1, 2:41 PM): "the reverse camera is too aggressive of a switch. It needs to be smoother. And then
+            // once you're done holding R3, it should instantly come back and recenter smoothly." With "soft" the pull itself
+            // comes up bit by bit: nearly twice as long as the quick one above, and a quarter of its jerk.
+            {
+                const char* const there = ",\"looks\":0.9625,\"soft\":1";
+                const char* const ahead = ",\"looks\":0.818,\"soft\":1";
+                struct Turn { double most = 0, change = 0, first = 0, at[4] = {0, 0, 0, 0}; };
+                const auto turn = [&](double to, const char* more, int frames) {  // how evenly it goes, degrees a second
+                    Turn t;
+                    double rate = 0, was = round;
+                    for (int i = 0; i < frames; i++) {
+                        look(to, more, 1);
+                        const double now = std::fabs(round - was) * 60;
+                        t.most = std::max(t.most, now), t.change = std::max(t.change, std::fabs(now - rate));
+                        if (!i) t.first = now;
+                        if (i == 11) t.at[0] = round;
+                        if (i == 29) t.at[1] = round;
+                        if (i == 57) t.at[2] = round;
+                        rate = now, was = round;
+                    }
+                    return t;
+                };
+                settle(20), mark();
+                const Turn in = turn(kPi, there, 150);
+                CHECK(in.most < 340 && in.change < 45 && in.first < 45 && in.at[0] > 10 && in.at[0] < 30 && in.at[1] > 95 && in.at[1] < 125 && in.at[2] > 168 &&
+                          least > -1e-3 && good && std::fabs(round - 180) < 0.02 && ours(noseYaw(d) + kPi),
+                      words("soft, the look behind takes hold bit by bit: %.0f degrees a second at the most, changing by %.0f a frame, and exactly behind", in.most, in.change));
+                mark();
+                const Turn out = turn(0, ahead, 150);
+                CHECK(out.most < 400 && out.change < 60 && out.at[0] < -12 && out.at[1] < -115 && out.at[2] < -172 && std::fabs(round + 180) < 0.02 && ours(noseYaw(d)) && good,
+                      words("let go of: back from that very frame on, %.0f degrees a second at the most, changing by %.0f a frame, and exactly ahead", out.most, out.change));
+                // the quick one, for the difference
+                settle(20), mark();
+                const Turn was = turn(kPi, ",\"looks\":0.5", 150);
+                CHECK(was.most > 1.7 * in.most && was.change > 3 * in.change, words("(before: %.0f, changing by %.0f)", was.most, was.change));
+                look(0, quick, 120);
+                // let go of at any time on the way: it turns about without a jerk, and never goes past the middle
+                double past = 0, most = 0, change = 0, on = 0;
+                int about = 0;
+                for (int held = 1; held <= 70; held += 3) {
+                    settle(20), mark();
+                    turn(kPi, there, held);
+                    double top = round;  // (how far it still goes on round, and for how long)
+                    for (int i = 0; i < 130; i++) {
+                        const double from = round;
+                        const Turn t = turn(0, ahead, 1);
+                        if (round > top) on = std::max(on, round - from), about = std::max(about, i + 1), top = round;
+                        most = std::max(most, t.most);
+                    }
+                    past = std::min(past, round);
+                    change = std::max(change, top);
+                }
+                CHECK(past > -0.05 && most < 400 && change < 180 && std::fabs(round) < 0.05 && good && ours(noseYaw(d)),
+                      words("let go of on the way there: it turns about and is ahead again, never past it (%.0f degrees a second at the most)", most));
+                CHECK(about <= 12, words("and is on its way back within a fifth of a second (%.0f frames at 60 a second)", about));
+                // "soft" and no time for it: there at once, as ever
+                settle(20);
+                rule(kPi, 20, ",\"soft\":1"), frame(20);
+                CHECK(ours(noseYaw(d) + kPi), "soft, and no time for it: there at once");
+                rule(0, 20), frame(20);
+            }
             // which way round: on round the side the view already leans to (in a slide), else counter-clockwise
             double way[2] = {0, 0};
             n = 0;
@@ -977,6 +1042,49 @@ static void chaseTests() {
         bool within = true;
         for (int i = 0; i < 240; i++) within = within && l.step(pi / 2, 0.25f, 1 / 240.f) <= pi / 2 + 1e-5f;
         CHECK(within && l.at() == pi / 2, "from rest it never swings past the look, and ends exactly on it");
+        // the soft one (the look behind): the same, and as far at any number of frames a second; its turning sets off from
+        // nothing, and so does how that changes
+        {
+            bool never = true, ends = true, alike = true, gentle = true;
+            for (const float seconds : {0.05f, 0.3f, 0.5f, 0.9625f, 1.6f, 3.f}) {
+                float half[3] = {};
+                int n = 0;
+                for (const int fps : {24, 60, 240}) {
+                    l.set(0);
+                    const float d = 1 / float(fps);
+                    float was = 0, rate = 0, most = 0;
+                    const int frames = int(std::lround(seconds * float(fps) * 4));
+                    for (int i = 0; i < std::max(frames, 24); i++) {
+                        const float at = l.step(2.5f, seconds, d, 0, true), now = (at - was) / d;
+                        never = never && at <= 2.5f + 1e-5f && at >= was - 1e-5f;
+                        if (at < 2.499f) most = std::max(most, std::fabs(now - rate));  // (the last thousandth is no matter)
+                        was = at, rate = now;
+                        if (std::fabs(float(i + 1) * d - seconds / 2) < 1e-4f) half[n] = at;
+                    }
+                    ends = ends && l.at() == 2.5f;
+                    // (its pace goes up to 1.7 times the way over the time; a frame's share of that, and no more)
+                    gentle = gentle && (fps != 240 || seconds < 0.3f || most < 2.5f * 30 / (seconds * seconds) * d);
+                    n++;
+                }
+                if (seconds == 0.5f || seconds == 3.f) alike = alike && std::fabs(half[0] - half[1]) < 2e-3f && std::fabs(half[2] - half[1]) < 2e-3f && half[1] > 1;
+            }
+            CHECK(never && ends, "soft: from rest it never goes back nor past the look, at any pace and any number of frames a second, and ends exactly on it");
+            CHECK(alike, "and is as far after the same time at 24, 60 and 240 frames a second");
+            CHECK(gentle, "its turning never changes at a stroke");
+            l.set(0);
+            const float longOne = l.step(2.5f, 0.5f, 0.25f, 0, true);
+            CHECK(longOne > 0.8f && longOne < 2.5f && l.step(2.5f, 0.5f, 0, 0, true) == longOne && l.step(2.5f, 0.5f, 7, 0, true) == longOne,
+                  "one long frame: on the way, not past it; one of no length or of seven seconds: as it was");
+            // from the quick one into the soft one and back in the middle of a swing: no jump
+            l.set(0);
+            float was = 0, rate = 0, jerk = 0;
+            for (int i = 0; i < 200; i++) {
+                const float at = l.step(2.5f, 0.6f, dt, 0, i / 7 % 2), now = (at - was) / dt;
+                if (i) jerk = std::max(jerk, std::fabs(now - rate));
+                never = never && at <= 2.7f, was = at, rate = now;
+            }
+            CHECK(never && jerk < 4 && l.at() == 2.5f, words("soft and not in turns, seven frames each: its pace never changes by more than %.1f radians a second a frame", double(jerk)));
+        }
         // one long frame (a quarter of a second) can't overshoot either
         l.set(0);
         const float lump = l.step(pi / 2, 0.3f, 0.25f);

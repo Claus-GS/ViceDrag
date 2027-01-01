@@ -13,6 +13,9 @@
 - **The wheelie camera keeps out of walls.** A wall behind the car slides it forward, a low roof brings it down and a
   wall beside it nudges it away. Lamp posts and people don't move it. The switch is Avoid walls on the Wheelie camera
   page. It needs ViceHook 0.32 or newer.
+- **The look behind is smooth.** With R3 held during a wheelie the camera swung round in half a second, with all its force
+  from the first frame. It sets off softly and comes in softly now, and starts back the moment you let go. A thumb still
+  on the stick no longer flicks the view to a side on the way.
 - **It fits the car.** On a truck it sits further back and higher, on a tiny car a little nearer. A normal car looks as it
   did. The switch is Fit to vehicle, on the same page.
 
