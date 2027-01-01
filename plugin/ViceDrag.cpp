@@ -359,6 +359,7 @@ struct ChaseView {  // the mod's word
     bool rule = false;
     chasefx::Settings set;
     float look = 0, looks = 0, tvx = 0, tvy = 0;  // (looks: seconds the view takes to swing round to a look; 0: a cut)
+    bool soft = false;  // ... and it takes hold bit by bit: the look behind, and back from there (chasefx::Look)
     float glide = 0;  // seconds the distance and the height take to get to what is asked for (0: there at once)
     int anew = 0;
     bool walls = false;  // the camera keeps out of the world (roomfx.h)
@@ -485,7 +486,7 @@ float lookHere(Chaser& k, const ChaseView& v, const Pose& game, float rule, floa
     }
     if (!(v.looks > 0)) return k.look.set(to), k.look.at();
     // (straight across with nothing else to go by, the look goes on round the side the view already leans to)
-    return dt > 0 ? k.look.step(to, v.looks, dt, chasefx::wrap(rule - k.nose)) : k.look.at();
+    return dt > 0 ? k.look.step(to, v.looks, dt, chasefx::wrap(rule - k.nose), v.soft) : k.look.at();
 }
 
 void placeCamera(uint8_t* cam) {
@@ -972,7 +973,7 @@ void onChase(const char*, const char* json, void*) {
     v.set.deadStraight = number("straight", built.deadStraight, 0.f, 1.f);
     v.set.deadOff = number("doff", built.deadOff, 0.f, 1.f);
     v.set.farthest = number("far", built.farthest, 0.5f, 3.1416f);
-    v.look = number("look", 0, -3.2f, 3.2f), v.looks = number("looks", 0, 0.f, 3.f);
+    v.look = number("look", 0, -3.2f, 3.2f), v.looks = number("looks", 0, 0.f, 3.f), v.soft = field(json, "soft", 0) > 0;
     v.glide = number("glide", 0, 0.f, 3.f);
     v.walls = field(json, "walls", 0) > 0, v.top = number("top", 0, 0.f, 25.f);
     v.tvx = number("tvx", 0, -200.f, 200.f), v.tvy = number("tvy", 0, -200.f, 200.f);
@@ -984,7 +985,7 @@ void onChase(const char*, const char* json, void*) {
         const ChaseView was = g_chaseView;
         v.yaw = was.yaw, v.rate = 0, v.dist = was.dist, v.height = was.height, v.aim = was.aim;
         v.gx = was.gx, v.gy = was.gy, v.lens = was.lens;
-        v.rule = was.rule, v.set = was.set, v.look = was.look, v.looks = was.looks, v.glide = was.glide;
+        v.rule = was.rule, v.set = was.set, v.look = was.look, v.looks = was.looks, v.soft = was.soft, v.glide = was.glide;
         v.tvx = was.tvx, v.tvy = was.tvy, v.anew = was.anew, v.walls = was.walls, v.top = was.top;
     }
     g_chaseView = v;
