@@ -109,6 +109,14 @@ PAGES.camera = {title = "Wheelie camera", draw = function()
   row.slider("drag_cam_distance", "Distance", "How far from the car the camera sits")
   row.slider("drag_cam_height", "Height", "How high above the car the camera sits")
   row.slider("drag_cam_angle", "Angle", "0: straight behind. Minus: the car's left side")
+  row.switch("cam_fit", "Fit to vehicle", "Further back and higher on a truck. The sliders are for a normal car")
+  local tip, info = "The camera stays out of walls, roofs and the ground", C.pluginInfo
+  if cfg.cam_walls and C.plugin == true and info.walls == nil then
+    tip = "Start the game again for this: an older ViceDrag.asi is loaded"
+  elseif cfg.cam_walls and C.plugin == true and info.walls == false then
+    tip = "Needs ViceHook 0.32 or newer"
+  end
+  row.switch("cam_walls", "Avoid walls", tip)
 end}
 
 PAGES.options = {title = "Options", draw = function()

@@ -243,6 +243,61 @@ static float lensOf(float fov) {  // the game stores a field of view: what ends 
     return got;
 }
 
+// ---- the world for the camera that keeps out of it: boxes along the axes, ViceHook's raycast over them, and the two
+// natives that say what an entity is (500: a vehicle, 600: a person, anything else: a thing)
+struct Solid {
+    float lo[3], hi[3];
+    Ent who;
+    bool there;
+    bool plant = false;  // met only by a ray that asks for the game's bit 256 as well
+};
+static std::vector<Solid> g_solids;
+static int g_rays, g_rayAnswer = 1;  // rays so far; -1: the game doesn't run them
+static int g_rayKinds, g_raysOfAll, g_raysOfSome;  // the kinds the last ray asked for; rays that asked for all, for fewer
+static Ent g_rayIgnored;
+static int fakeRaycast(const Vector3* from, const Vector3* to, int flags, Ent ignore, int options, RayHit* hit) {
+    g_rays++, g_rayIgnored = ignore, g_rayKinds = flags;
+    (flags == -1 ? g_raysOfAll : g_raysOfSome)++;
+    if (g_rayAnswer < 0 || options != 4) return -1;
+    const float f[3] = {from->x, from->y, from->z}, v[3] = {to->x - from->x, to->y - from->y, to->z - from->z};
+    float nearest = 2;
+    const Solid* met = nullptr;
+    for (const Solid& b : g_solids) {
+        if (!b.there || (b.plant && !(flags & 0x100))) continue;
+        float t0 = 0, t1 = 1;
+        bool inside = true, miss = false;
+        for (int i = 0; i < 3; i++) {
+            if (f[i] < b.lo[i] || f[i] > b.hi[i]) inside = false;
+            if (std::fabs(v[i]) < 1e-9f) {
+                if (f[i] < b.lo[i] || f[i] > b.hi[i]) miss = true;
+                continue;
+            }
+            float x = (b.lo[i] - f[i]) / v[i], y = (b.hi[i] - f[i]) / v[i];
+            if (x > y) std::swap(x, y);
+            t0 = std::max(t0, x), t1 = std::min(t1, y);
+        }
+        if (inside || miss || t0 > t1 || t0 >= nearest) continue;
+        nearest = t0, met = &b;
+    }
+    if (!met) return 0;
+    hit->pos = {f[0] + v[0] * nearest, f[1] + v[1] * nearest, f[2] + v[2] * nearest, 0};
+    hit->entity = met->who;
+    return 1;
+}
+static uint64_t g_nativeId, g_nativeArgs[8], g_nativeOut[4];
+static int g_nativeArgc, g_nativeCalls;
+static void fakeInit(uint64_t id) { g_nativeId = id, g_nativeArgc = 0; }
+static void fakePush(uint64_t v) {
+    if (g_nativeArgc < 8) g_nativeArgs[g_nativeArgc++] = v;
+}
+static uint64_t* fakeCall() {
+    g_nativeCalls++;
+    g_nativeOut[0] = 0xAAAAAAAA00000000ull;  // (a BOOL is the low half; the rest is what was there)
+    if (g_nativeId == 0xA03313B33C26950Bull && g_nativeArgs[0] == 500) g_nativeOut[0] |= 1;
+    if (g_nativeId == 0xD225B15A307E896Eull && g_nativeArgs[0] == 600) g_nativeOut[0] |= 1;
+    return g_nativeOut;
+}
+
 static void chaseTests() {
     if (g_image == MAP_FAILED) return;
     const Ent car{77, 0};
@@ -1133,6 +1188,49 @@ static void chaseTests() {
         CHECK(untouched(), "it has gone meanwhile: the game's own come back, not a way into code that isn't there");
         g_testPlugin = nullptr;
         chaseYaw(noseYaw(d)), g_chaseWhy = nullptr, frame(10);
+    }
+    // a wall in the camera's way
+    {
+        pRaycast = fakeRaycast, pInit = fakeInit, pPush = fakePush, pCall = fakeCall;
+        sayHello();
+        CHECK(has(g_helloJson, "\"walls\":true"), "the plugin says that it looks for walls");
+        d = Drive{};  // (at 5, 5)
+        const auto stand = [&](int frames, const char* more) {
+            for (int i = 0; i < frames; i++) chaseYaw(noseYaw(d), 0, more), frame(0);
+        };
+        const char* const kWalls = ",\"walls\":1,\"top\":0.9";
+        g_solids.clear(), g_rays = 0;
+        stand(200, "");
+        const Pose open = followPose();
+        CHECK(g_rays == 0, "not asked for: no ray");
+        stand(200, kWalls);
+        CHECK(g_rays > 0 && same(open, followPose()), "asked for with nothing in the way: the same view to the last bit");
+        g_solids.push_back({{-50, -60, -5}, {50, 2, 60}, {}, true});
+        stand(120, kWalls);
+        CHECK(std::fabs(fromCar().y + 2.65f) < 0.03f, "a wall 3 m behind the car: the camera is in front of it");
+        g_solids.clear();
+        stand(240, kWalls);
+        CHECK(same(open, followPose()), "the wall gone: out again, to the last bit");
+        g_solids.push_back({{4.9f, 1.9f, -5}, {5.1f, 2, 60}, {}, true});
+        stand(200, kWalls);
+        CHECK(same(open, followPose()), "a lamp post doesn't move it");
+        g_solids.clear(), g_solids.push_back({{-50, -60, -5}, {50, 2, 60}, {}, true});
+        stand(120, kWalls);
+        g_logged[0] = 0;
+        for (int i = 0; i < 80; i++) g_testNow += 16, chaseTick(car, true, g_testNow);
+        CHECK(untouched() && has(g_logged, "the wheelie camera and the world"), "as it goes the log says what was in its way");
+        g_solids.clear();
+        d.ms += 1300;
+        stand(1, kWalls);
+        CHECK(g_chaser.fit.whole(), "the next launch begins with nothing in the way");
+        g_rayAnswer = -1;
+        stand(100, kWalls);
+        CHECK(g_chaser.fit.whole(), "a game that runs no rays: the camera stays at its place");
+        g_rayAnswer = 1, pRaycast = nullptr;
+        sayHello();
+        CHECK(has(g_helloJson, "\"walls\":false"), "an older ViceHook: the plugin says it can't");
+        stand(100, kWalls);
+        CHECK(g_chaser.fit.whole(), "and the camera works as it did");
     }
     // a reload: everything as the game had it
     onUnload();

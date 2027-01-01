@@ -123,6 +123,7 @@ local function checkArg(c, v, name, i)
   elseif c == "f" then if type(v) ~= "number" then fail(what .. ": a number") end
   elseif c == "b" then
     if type(v) ~= "boolean" and math.type(v) ~= "integer" then fail(what .. ": a boolean") end
+  elseif c == "a" and type(v) == "table" and type(v.bytes) == "string" then return  -- a vh.buffer for a pointer
   elseif math.type(v) ~= "integer" and not (c == "a" and type(v) == "boolean") then
     fail(what .. ": an integer, not " .. (math.type(v) or type(v)))
   end

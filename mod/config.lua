@@ -25,6 +25,10 @@ return {
                              -- the car's left side)
   drag_cam_distance = 5.5,   -- metres from the car (3 to 12)
   drag_cam_height = 0.5,     -- metres up (0 to 3)
+  cam_fit = true,            -- the distance and the height go with the car's size: further back and higher on a truck.
+                             -- The two numbers above are for a normal car
+  cam_walls = true,          -- the camera keeps out of walls, the ground, roofs and big things. Lamp posts and people
+                             -- don't move it. Needs ViceHook 0.32 or newer
 
   -- What is shown
   balance_dial = true,       -- the round dial while the front is up

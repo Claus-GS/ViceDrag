@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- **The wheelie camera keeps out of walls.** A wall behind the car slides it forward, a low roof brings it down and a
+  wall beside it nudges it away. Lamp posts and people don't move it. The switch is Avoid walls on the Wheelie camera
+  page. It needs ViceHook 0.32 or newer.
+- **It fits the car.** On a truck it sits further back and higher, on a tiny car a little nearer. A normal car looks as it
+  did. The switch is Fit to vehicle, on the same page.
+
 ## 1.0.4
 
 - **My mods' names are one word now**, here too: ViceShift, ViceDriftCam and so on. Nothing else has changed.

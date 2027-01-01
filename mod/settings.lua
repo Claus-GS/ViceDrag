@@ -4,7 +4,7 @@
 local M = {}
 
 local TAG = "ViceDrag"
-M.VERSION = "1.0.4"
+M.VERSION = "1.1.0"
 
 M.DEFAULTS = {
   mod_on = true, key_menu = "F3", pad_menu = "rb+left",
@@ -13,6 +13,7 @@ M.DEFAULTS = {
   invert_stick = false, key_lean_back = "Z", key_lean_forward = "T",
   -- the wheelie camera
   drag_cam = true, drag_cam_angle = 30, drag_cam_distance = 5.5, drag_cam_height = 0.5,
+  cam_fit = true, cam_walls = true,
   -- what is shown
   balance_dial = true, wheelie_length = true, dial_x = 0.68, dial_y = 0.58, dial_scale = 1.0, dial_back = false,
   -- which cars
@@ -32,7 +33,7 @@ local WHOLE = {"drag_difficulty"}
 -- What the menu changes and store.json keeps. Anything else in the store's "menu" is passed over.
 M.MENU_KEYS = {}
 for k in ([[mod_on drag_angle drag_difficulty drag_steering drag_flip drag_cam drag_cam_angle drag_cam_distance
-  drag_cam_height balance_dial wheelie_length]]):gmatch("%S+") do
+  drag_cam_height cam_fit cam_walls balance_dial wheelie_length]]):gmatch("%S+") do
   M.MENU_KEYS[k] = true
 end
 
