@@ -44,6 +44,9 @@ echo "== plugin hook test"
 mkdir -p build
 g++ -std=c++17 -O2 -Wall -Wextra -Wno-unused-function -I plugin/test plugin/test/hook_test.cpp -o build/hook_test
 build/hook_test | tail -n 1
+echo "== the camera and the world, by itself"
+g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -I plugin plugin/test/room_test.cpp -o build/room_test
+build/room_test | tail -n 1
 # ---- the plugin
 echo "== ViceDrag.asi"
 "$WINDRES" -I plugin plugin/ViceDrag.rc -O coff -o build/ViceDrag.res.o

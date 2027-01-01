@@ -87,8 +87,48 @@ local function rideTick()
       S.ride, math.abs(RIDE - S.ride), S.ride < RIDE and "higher on it" or "lower on it"))
   end
 end
-local function camH() return cfg.drag_cam_height + RIDE - (S.ride or RIDE) end
-local function aimAt() return 0.7 + RIDE - (S.ride or RIDE) end
+
+-- The same view of every vehicle (cam_fit). The distance and the height set are for a usual car, and any car within
+-- these usual sizes has exactly those. Past them the camera goes with the size:
+--   back   how much further the back bumper is from the middle, which the distance is from, and the room left behind it
+--   up     the height over the road, and the point looked at, as many times bigger as the roof is higher
+--          as many times bigger as the vehicle looks (its width and height taken together)
+-- The game says a vehicle's box. It is asked as the camera comes on, at a launch: the doors are shut by then (an open
+-- one is in the box). No answer, or an odd one: the camera as set.
+local FIT = {TAIL = 2.3, TAIL_MIN = 2.0, TAIL_MAX = 2.5,  -- metres from a usual car's middle to its back bumper
+  ROOF_MIN = 1.15, ROOF_MAX = 1.5,                        -- metres from the road to its roof
+  LOOK_MIN = 1.5, LOOK_MAX = 1.75,                        -- the root of its width times its height
+  LEAST = 0.85, MOST = 3}                                 -- how many times nearer or further at most
+local function measure(car)
+  S.box = nil
+  FIT.a, FIT.b = FIT.a or vh.buffer(16), FIT.b or vh.buffer(16)
+  local a, b = FIT.a, FIT.b
+  if not call("ENTITY::VI_GET_ENTITY_BOUNDING_BOX", car, a, b) then return end
+  local wide, long, tail = b:f32(0) - a:f32(0), b:f32(4) - a:f32(4), -a:f32(4)
+  local low, top = a:f32(8), b:f32(8)
+  -- (a box round the vehicle's own middle, and of a vehicle's size: every comparison is false for a NaN)
+  if wide > 0.8 and wide < 12 and long > 1.5 and long < 60 and tail > long * 0.2 and tail < long * 0.8 and
+     low < 0.5 and low > -5 and top > 0 and top - low > 0.5 and top < 25 then
+    S.box = {wide = wide, tail = tail, low = low, top = top}
+  end
+end
+-- How the camera goes with the car driven: {back, look, roof}, or nil for a usual car and with cam_fit off
+local function fit()
+  local box = cfg.cam_fit and S.box
+  if not box then return nil end
+  local function past(x, least, most) return x < least and x / least or x > most and x / most or 1 end
+  local roof, tail = math.max(box.top + (S.ride or -box.low), 0.5), box.tail
+  return {back = tail > FIT.TAIL_MAX and tail - FIT.TAIL_MAX or tail < FIT.TAIL_MIN and tail - FIT.TAIL_MIN or 0,
+    look = clamp(past(math.sqrt(box.wide * roof), FIT.LOOK_MIN, FIT.LOOK_MAX), FIT.LEAST, FIT.MOST),
+    roof = clamp(past(roof, FIT.ROOF_MIN, FIT.ROOF_MAX), FIT.LEAST, FIT.MOST)}
+end
+-- The camera's distance, its height and the point looked at, from the car's middle
+local function place()
+  local f, ride = fit(), S.ride or RIDE
+  local d, up = cfg.drag_cam_distance, f and f.roof or 1
+  if f then d = math.max(FIT.TAIL + f.back + (d - FIT.TAIL) * f.look, 1.5) end
+  return d, (cfg.drag_cam_height + RIDE) * up - ride, (0.7 + RIDE) * up - ride
+end
 
 -- A critically damped spring on an angle: at Y with speed V, pulled towards TARGET for DT seconds at stiffness K.
 -- Solved exactly, so a long frame can't make it overshoot.
@@ -218,7 +258,7 @@ end
 local ONE = {WAIT = 2000, GAP = 400,
   -- what of the word stays as it is from frame to frame
   STAY = {"looks", "glide", "dist", "height", "aim", "fov", "swing", "lag", "ease", "far", "dead", "din", "still",
-    "quiet", "turn", "dslide", "straight", "doff"}}
+    "quiet", "turn", "dslide", "straight", "doff", "walls", "top"}}
 
 -- Why the camera isn't placed: in a few words for the menu, and in full for the log. Nothing when it is placed, or
 -- when nothing is known against it yet.
@@ -248,6 +288,7 @@ local function word(now, sw, snap)
     return
   end
   if not S.one then
+    measure(S.car)
     S.one, O.since, O.heard, O.idle, O.why, O.cant, O.lost = true, now, nil, 0, nil, nil, nil
   elseif now - (O.ran or now) > O.GAP then  -- (this side wasn't run: the plugin is waited for anew)
     O.since, O.heard, O.idle = now, nil, 0
@@ -262,7 +303,9 @@ local function word(now, sw, snap)
   end
   m.yaw, m.rate, m.look, m.anew = wrap(sw.y + (snap or 0)), sw.v, snap or 0, O.anew
   m.looks, m.glide = S.lookS or H.LOOK_S, H.DRAG_S  -- (seconds to swing round to a look; to a new distance or height)
-  m.dist, m.height, m.aim, m.fov = cfg.drag_cam_distance, camH(), aimAt(), FOV
+  m.dist, m.height, m.aim = place()
+  m.fov = FOV
+  m.walls, m.top = cfg.cam_walls and 1 or 0, S.box and clamp(S.box.top, 0.3, 12) or 0
   m.gx, m.gy, m.tvx, m.tvy = G and G.x or 0, G and G.y or 0, S.tvx, S.tvy
   m.swing, m.lag, m.ease, m.far = SWING, LAG, H.EASE_AIM, H.FAR
   m.dead, m.din, m.still, m.quiet = H.DEAD, H.DEAD_IN, H.DEAD_STILL, H.DEAD_QUIET

@@ -146,6 +146,33 @@ test("the wheelie camera: from the launch, low and to the side, and gone after",
   eq(w.cam().on, 0, "the game's own again")
 end)
 
+-- BOX: {width, length, metres from its middle to its back, lowest, highest}
+local function camOn(box, changes)
+  fake.reset()
+  local w = sim(changes)
+  fake.natives["ENTITY::VI_GET_ENTITY_BOUNDING_BOX"] = box and function(_, a, b)
+    a:set_f32(0, -box[1] / 2) a:set_f32(4, -box[3]) a:set_f32(8, box[4])
+    b:set_f32(0, box[1] / 2) b:set_f32(4, box[2] - box[3]) b:set_f32(8, box[5])
+  end or nil
+  launch(w)
+  drive(w, 2)
+  return w.cam()
+end
+test("the wheelie camera goes with the car's size, and a normal car's is as set", function()
+  local set = camOn(nil)
+  eq(set.top, 0, "no size known: the top isn't said") eq(set.walls, 1, "out of walls as the mod comes")
+  local car = camOn({1.9, 4.6, 2.3, -0.5, 0.85})
+  eq(car.dist, set.dist) eq(car.height, set.height) eq(car.aim, set.aim)
+  ok(math.abs(car.top - 0.85) < 1e-3, "its top: " .. car.top)
+  local truck = camOn({2.6, 8, 4, -0.9, 2.1})
+  ok(truck.dist > car.dist + 2 and truck.height > car.height + 0.3 and truck.aim > car.aim, "further and higher: " ..
+    truck.dist .. ", " .. truck.height)
+  local off = camOn({2.6, 8, 4, -0.9, 2.1}, {cam_fit = false, cam_walls = false})
+  eq(off.dist, set.dist) eq(off.height, set.height) eq(off.walls, 0, "switched off")
+  local odd = camOn({0 / 0, 8, 4, -0.9, 2.1})
+  eq(odd.dist, set.dist, "a size that is none: as set") eq(odd.top, 0)
+end)
+
 test("the wheelie camera switched off: the camera stays the player's", function()
   local w = sim({drag_cam = false})
   launch(w)
