@@ -20,8 +20,8 @@ local from = {}         -- the row each page was opened from
 
 -- ---- the rows ------------------------------------------------------------------------------------------------------
 
-local STEP = {drag_angle = 1, drag_difficulty = 1, drag_cam_angle = 5, drag_cam_distance = 0.25, drag_cam_height = 0.1}
-local UNIT = {drag_angle = "\u{B0}", drag_cam_angle = "\u{B0}", drag_cam_distance = " m", drag_cam_height = " m"}
+local STEP = {drag_difficulty = 1, drag_cam_angle = 5, drag_cam_distance = 0.25, drag_cam_height = 0.1}
+local UNIT = {drag_cam_angle = "\u{B0}", drag_cam_distance = " m", drag_cam_height = " m"}
 
 local function clamp(x, a, b) if x < a then return a elseif x > b then return b end return x end
 local function number(v)
@@ -136,7 +136,6 @@ end}
 local FIRST = {title = TAG, status = status, draw = function()
   if not cfg.mod_on then return row.page("options", "Options", "Turn the mod back on here", "Mod is off") end
   row.slider("drag_difficulty", "Difficulty", "Now: " .. SET.LEVEL_NAME[cfg.drag_difficulty])
-  row.slider("drag_angle", "Wheelie angle", "How high the nose rides. Over 20: tail may scrape")
   row.percent("drag_steering", "Wheelie steering", "How well you turn with the front up. 0: as in the game")
   row.switch("drag_flip", "Flip over when too far back", "Off: the front only drops, the car never flips")
   row.page("camera", "Wheelie camera", "Low and from the side while the front is up", cameraStands())

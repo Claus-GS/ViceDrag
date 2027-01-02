@@ -25,7 +25,7 @@ Everything else is in the zip.
 Close the game first. From a command prompt in ViceHook's folder:
 
 ```
-install.bat -Mod path\to\ViceDrag-1.1.0.zip
+install.bat -Mod path\to\ViceDrag-1.2.0.zip
 ```
 
 By hand: copy `asi\ViceDrag.asi` into the mods folder (the one with `ViceHook.dll`), and the folder `scripts\vicedrag` into
@@ -55,9 +55,13 @@ air.
 ## The menu
 
 - **Difficulty**, 1 to 10. At 1 it nearly holds itself. Start low.
-- **Wheelie angle**: how high the nose rides. Over 20 most cars should scrape the back bumper.
 - **Wheelie steering**: how well the car turns with its front up.
 - **Flip over when too far back**: off when you install it. On, the car can go right over.
+- **The bumper**: nothing to set. The mod finds the lowest point at the back of the car as you hold both pedals, and that
+  sets how high the nose rides. It goes no higher than where that point meets the road. A hard hit or a long scrape
+  costs body health.
+- **Wheelie bars**: nothing to set. They hold the car, and the nose rides low on them. On a thin bar the small wheel can
+  still dip into the road: the game has nothing solid there.
 - **Wheelie camera**: on or off, distance, height and angle. **Fit to vehicle** sits it further back and higher on a
   truck, and **Avoid walls** keeps it out of walls, roofs and the ground.
 - **Balance dial** and **Wheelie length**: what is shown on the screen.
@@ -83,7 +87,8 @@ The keys, the dial's place and a few more things are in `config.lua`. Save it an
 - **F3 or R1 + D-pad left opens something else too:** change `key_menu` or `pad_menu` in `config.lua`.
 - Anything else: look for the lines with `ViceDrag` in `ViceHook.log`.
 
-Version 1.1.0 passes its tests outside the game and has not been driven in the game yet.
+Version 1.2.0 passes its tests outside the game. Its bumper has been driven in the game in ViceUnleashed, which has the
+same code. This separate mod hasn't been yet.
 
 ViceDrag is MIT licensed (`LICENSE`). Fonts and other people's work: `NOTICE.md`. It is a fan-made mod, not made or
 endorsed by Rockstar Games or Take-Two Interactive.

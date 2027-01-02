@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.0
+
+- **The back bumper touches the road in a drag wheelie.** It used to go through it when the nose got too high. The mod
+  now finds the lowest point at the back of the car as you hold both pedals, and the nose goes no higher than where that
+  point meets the road, on a slope too. The dial fits the car, so the green stays clear of the road and the end of the
+  red scrapes. Hit it hard or lean on it and the car loses body health. It is built in, with nothing to set. With
+  the flip switched on a car going over still passes through.
+- **Wheelie bars hold the car.** They are found by themselves when you hold both pedals. The bar stops the wheelie and
+  carries the back of the car, so the nose rides low and steady, and it costs no body health. On a thin bar the small
+  wheel can still dip into the road: the game has nothing solid there.
+- **No Wheelie angle slider for cars.** The car's own lowest point sets how high the nose rides, so a low car stays low and
+  a tall one comes up higher.
+
 ## 1.1.0
 
 - **The wheelie camera keeps out of walls.** A wall behind the car slides it forward, a low roof brings it down and a
