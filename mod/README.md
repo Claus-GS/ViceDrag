@@ -91,8 +91,3 @@ Version 1.1.0 passes its tests outside the game and has not been driven in the g
 
 ViceDrag is MIT licensed (`LICENSE`). Fonts and other people's work: `NOTICE.md`. It is a fan-made mod, not made or
 endorsed by Rockstar Games or Take-Two Interactive.
-
-## Building it
-
-`scripts/build.sh` checks, tests and builds everything into `dist/`. It needs Lua 5.4, luacheck, a MinGW-w64 cross
-compiler, g++ and zip. The tests run without the game.
