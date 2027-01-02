@@ -1,6 +1,6 @@
 # Changelog
 
-## Next
+## 1.2.0
 
 - **The back bumper touches the road in a drag wheelie.** It used to go through it when the nose got too high. The mod
   now finds the lowest point at the back of the car as you hold both pedals, and the nose goes no higher than where that

@@ -4,7 +4,7 @@
 local M = {}
 
 local TAG = "ViceDrag"
-M.VERSION = "1.1.0"
+M.VERSION = "1.2.0"
 
 M.DEFAULTS = {
   mod_on = true, key_menu = "F3", pad_menu = "rb+left",
