@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+- **A better launch on wheelie bars.** The front hardly left the road on some cars with bars. The road lifts the back of
+  the car enough now, so it comes up sooner and rides higher.
+
 ## 1.2.0
 
 - **The back bumper touches the road in a drag wheelie.** It used to go through it when the nose got too high. The mod
