@@ -20,10 +20,8 @@ local from = {}         -- the row each page was opened from
 
 -- ---- the rows ------------------------------------------------------------------------------------------------------
 
-local STEP = {drag_bumper_height = 0.01,
-  drag_angle = 1, drag_difficulty = 1, drag_cam_angle = 5, drag_cam_distance = 0.25, drag_cam_height = 0.1}
-local UNIT = {drag_bumper_height = " m",
-  drag_angle = "\u{B0}", drag_cam_angle = "\u{B0}", drag_cam_distance = " m", drag_cam_height = " m"}
+local STEP = {drag_angle = 1, drag_difficulty = 1, drag_cam_angle = 5, drag_cam_distance = 0.25, drag_cam_height = 0.1}
+local UNIT = {drag_angle = "\u{B0}", drag_cam_angle = "\u{B0}", drag_cam_distance = " m", drag_cam_height = " m"}
 
 local function clamp(x, a, b) if x < a then return a elseif x > b then return b end return x end
 local function number(v)
@@ -121,14 +119,6 @@ PAGES.camera = {title = "Wheelie camera", draw = function()
   row.switch("cam_walls", "Avoid walls", tip)
 end}
 
-PAGES.bumper = {title = "Bumper and flip", draw = function()
-  row.switch("drag_flip", "Flip over when too far back", "Off: the front only drops, the car never flips")
-  row.switch("drag_bumper", "Bumper hits the road", "The nose stops where the bumper touches")
-  if not cfg.drag_bumper then return end
-  row.switch("drag_damage", "Bumper damage", "A hard hit or a long scrape hurts the car's body")
-  row.slider("drag_bumper_height", "Bumper height", "Still in the road: up. Stops too early: down")
-end}
-
 PAGES.options = {title = "Options", draw = function()
   if row.switch("mod_on", TAG, "The whole mod, on or off") then
     C.note(cfg.mod_on and TAG .. " ON" or TAG .. " OFF: the game as it comes")
@@ -148,7 +138,7 @@ local FIRST = {title = TAG, status = status, draw = function()
   row.slider("drag_difficulty", "Difficulty", "Now: " .. SET.LEVEL_NAME[cfg.drag_difficulty])
   row.slider("drag_angle", "Wheelie angle", "How high the nose rides, as far as the bumper lets it")
   row.percent("drag_steering", "Wheelie steering", "How well you turn with the front up. 0: as in the game")
-  row.page("bumper", "Bumper and flip", "The bumper on the road, damage, flipping over")
+  row.switch("drag_flip", "Flip over when too far back", "Off: the front only drops, the car never flips")
   row.page("camera", "Wheelie camera", "Low and from the side while the front is up", cameraStands())
   row.switch("balance_dial", "Balance dial", "The round dial while the front is up")
   row.switch("wheelie_length", "Wheelie length", "Its metres and your best, as a wheelie ends")

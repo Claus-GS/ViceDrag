@@ -57,9 +57,11 @@ air.
 - **Difficulty**, 1 to 10. At 1 it nearly holds itself. Start low.
 - **Wheelie angle**: how high the nose rides. A car whose bumper would be in the road rides lower.
 - **Wheelie steering**: how well the car turns with its front up.
-- **Bumper and flip**: the back bumper stops on the road, and a hard hit or a long scrape costs body health. Still in the
-  road, or stopping too early? Move **Bumper height**. **Flip over when too far back** is here too: off when you install
-  it. On, the car can go right over.
+- **Flip over when too far back**: off when you install it. On, the car can go right over.
+- **The bumper**: nothing to set. The mod finds the lowest point at the back of the car as you hold both pedals, and the
+  nose goes no higher than where that point meets the road. A hard hit or a long scrape costs body health.
+- **Wheelie bars**: a car that has them rolls on their little wheel. Nothing to set: the mod finds them as you hold both
+  pedals, and the nose rides low on them.
 - **Wheelie camera**: on or off, distance, height and angle. **Fit to vehicle** sits it further back and higher on a
   truck, and **Avoid walls** keeps it out of walls, roofs and the ground.
 - **Balance dial** and **Wheelie length**: what is shown on the screen.
@@ -89,3 +91,8 @@ Version 1.1.0 passes its tests outside the game and has not been driven in the g
 
 ViceDrag is MIT licensed (`LICENSE`). Fonts and other people's work: `NOTICE.md`. It is a fan-made mod, not made or
 endorsed by Rockstar Games or Take-Two Interactive.
+
+## Building it
+
+`scripts/build.sh` checks, tests and builds everything into `dist/`. It needs Lua 5.4, luacheck, a MinGW-w64 cross
+compiler, g++ and zip. The tests run without the game.
