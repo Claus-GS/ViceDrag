@@ -119,7 +119,8 @@ local GROUND_MOST = 0.4     -- m/s at each end in one frame
 local ALPHA_MOST = 22       -- rad/s2: the most turning acceleration asked for
 local ROLL_MOST = 30 * RAD  -- leaning further than this no pitch push is given: it would only twist
 
-local function pitchPush(car, up)
+-- (CARRIED: pushed up by so much besides, the whole car, which the road under its tail does)
+local function pitchPush(car, up, carried)
   if S.noRot then return end
   up = clamp(up, -GROUND_MOST, GROUND_MOST)
   -- Where a push is made is given along the WORLD's axes, from the car's middle: so the game takes it, whatever the
@@ -128,12 +129,14 @@ local function pitchPush(car, up)
   -- scaled with slow motion)
   local o = S.prevO
   if not o then return end
-  if math.abs(up) > 1e-4 then
+  local half = (carried or 0) / 2
+  if math.abs(up) > 1e-4 or half > 1e-4 then
     local arm = CAR.arm
     local at = {x = o.F.x * arm, y = o.F.y * arm, z = o.F.z * arm}
-    try("ENTITY::APPLY_FORCE_TO_ENTITY", car, 1, {x = 0.0, y = 0.0, z = up}, at, 0, true, true, true, false, true)
-    try("ENTITY::APPLY_FORCE_TO_ENTITY", car, 1, {x = 0.0, y = 0.0, z = -up}, {x = -at.x, y = -at.y, z = -at.z}, 0,
-      true, true, true, false, true)
+    try("ENTITY::APPLY_FORCE_TO_ENTITY", car, 1, {x = 0.0, y = 0.0, z = half + up}, at, 0, true, true, true, false,
+      true)
+    try("ENTITY::APPLY_FORCE_TO_ENTITY", car, 1, {x = 0.0, y = 0.0, z = half - up}, {x = -at.x, y = -at.y, z = -at.z},
+      0, true, true, true, false, true)
   end
   S.pushed = (S.pushed or 0) + up
 end
@@ -152,9 +155,10 @@ local function pitchRamp(car, goal, rate, dt)
     S.pc = pc
   end
   local step = rate * dt
-  pc.target = pc.target + clamp(goal - pc.target, -step, step)
   -- (and never into the road with its tail, but for a car that is to go over)
+  local borne = S.loopOut and 0 or BUMPER.carry(goal, dt)
   if not S.loopOut then goal = BUMPER.limit(goal) end
+  pc.target = pc.target + clamp(goal - pc.target, -step, step)
   -- (a car steeper than asked is brought back harder than one is lifted)
   local lead = math.abs(S.pitch) > math.abs(goal) and PC.LEAD_DOWN or PC.LEAD
   pc.target = clamp(pc.target, S.pitch - lead, S.pitch + lead)
@@ -189,7 +193,7 @@ local function pitchRamp(car, goal, rate, dt)
     return
   end
   pc.last = u
-  pitchPush(car, u)
+  pitchPush(car, u, borne)
   S.pcUsed = true
 end
 
@@ -517,7 +521,7 @@ local function wheelieTick(now, dt, car, pad, throttle, brake)
     return
   end
   wh.airMs = 0
-  if S.onAll and a < CAR.least * RAD * 0.6 then wheelieEnd(now, "down") return end
+  if S.onAll and a < BUMPER.least(CAR.least * RAD) * 0.6 then wheelieEnd(now, "down") return end
   -- (the front is down once the car has been on all its wheels for a moment, whatever its angle: up a slope, or sat on
   -- its springs under the throttle, its nose is higher than that with nothing in the air)
   wh.allMs = S.onAll and (wh.allMs or 0) + dt * 1000 or 0
@@ -863,6 +867,7 @@ function DRAG.launched(now, car, throttle, brake)
   end
   if not d then
     S.drag = {since = now}
+    BUMPER.again()
   elseif now - d.since >= DRAG.ARM_MS then
     d.armed = true
   end
@@ -887,7 +892,7 @@ function DRAG.lift(now, dt, car, throttle, brake)
     return
   end
   if S.inAir or S.speed < DRAG.FROM then return end
-  if S.pitch > CAR.least * RAD and not S.onAll then
+  if S.pitch > BUMPER.least(CAR.least * RAD) and not S.onAll then
     d.up = true
     DRAG.say("%s: launched, the front up after %.1f s at %.0f km/h", S.name or "this car", (now - d.goAt) / 1000,
       S.speed * 3.6)

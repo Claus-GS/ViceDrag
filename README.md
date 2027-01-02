@@ -60,6 +60,8 @@ air.
 - **Bumper and flip**: the back bumper stops on the road, and a hard hit or a long scrape costs body health. Still in the
   road, or stopping too early? Move **Bumper height**. **Flip over when too far back** is here too: off when you install
   it. On, the car can go right over.
+- **Wheelie bars**: a car that has them rolls on their little wheel. Nothing to set: the mod finds them as you hold both
+  pedals, and the nose rides low on them.
 - **Wheelie camera**: on or off, distance, height and angle. **Fit to vehicle** sits it further back and higher on a
   truck, and **Avoid walls** keeps it out of walls, roofs and the ground.
 - **Balance dial** and **Wheelie length**: what is shown on the screen.
