@@ -1076,6 +1076,10 @@ bool resolve() {
 
 BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
     if (reason == DLL_PROCESS_ATTACH) {
+        // A launcher that loads the mods folder by name (Larp More Better does) gets here before ViceHook.dll. Refused
+        // then, as nothing can be started yet: ViceHook loads this plugin itself once it is there. Kept in memory
+        // instead, it would stay asleep for good, as ViceHook doesn't load again what is loaded already.
+        if (!GetModuleHandleW(L"ViceHook.dll")) return FALSE;
         g_module = module;
         DisableThreadLibraryCalls(module);
         if (resolve()) pScriptRegister(module, scriptMain);

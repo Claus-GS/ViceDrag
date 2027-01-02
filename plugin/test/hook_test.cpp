@@ -1358,6 +1358,8 @@ static void chaseTests() {
 // ---- the pause menu and the map: their buttons held back until the mod's picture is off the screen
 
 int main() {
+    CHECK(!DllMain(nullptr, DLL_PROCESS_ATTACH, nullptr), "before ViceHook.dll is there: refused, so that ViceHook loads it");
+    CHECK(DllMain(nullptr, DLL_PROCESS_DETACH, nullptr), "and let go of right after, as Windows does then: nothing to undo");
     g_image = static_cast<uint8_t*>(mmap(nullptr, kImageSize, PROT_READ | PROT_WRITE | PROT_EXEC,
                                          MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0));
     if (g_image == MAP_FAILED) return printf("FAIL no memory for the stand-in game image\n"), 1;
