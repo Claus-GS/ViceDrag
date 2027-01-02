@@ -10,8 +10,6 @@ return {
   -- up. Keep the bright dot in the green on the dial: throttle = up, brake = down (the save when it is going over), and
   -- the left stick trims it (back = up, forward = down).
   drag_difficulty = 4,       -- how hard it is to keep, 1 (holds itself on the throttle) to 10 (all yours)
-  drag_angle = 14,           -- the angle at the middle of the dial (degrees nose up, 8 to 45). On a car whose
-                             -- bumper would be in the road there it is less
   drag_steering = 1,         -- how much the car is helped round a bend with its front up (0 to 2)
   drag_flip = false,         -- true: too far back and the car goes over. false: the front only drops
   soft_set_down = true,      -- the front is set down after a wheelie, not dropped

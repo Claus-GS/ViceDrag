@@ -82,18 +82,19 @@ test("the menu: F3 and R1 + D-pad left, every page, and a slider that is kept", 
   fake.press("F3")
   w.step(3, 0, 0)
   ok(w.menuUp(), "F3 opens it")
-  for _, r in ipairs({"Difficulty", "Wheelie angle", "Wheelie steering", "Flip over when too far back", "Wheelie camera",
+  for _, r in ipairs({"Difficulty", "Wheelie steering", "Flip over when too far back", "Wheelie camera",
       "Balance dial", "Wheelie length", "Options"}) do ok(w.label(r), "row " .. r .. ": " .. table.concat(w.rows(), " | ")) end
-  w.key("DOWN")
   w.key("RIGHT")
-  ok(w.label("Wheelie angle: 15\u{B0}"), "a step: " .. table.concat(w.rows(), " | "))
+  ok(w.label("Difficulty: 5"), "a step: " .. table.concat(w.rows(), " | "))
   ok(w.go("Wheelie camera") and w.label("Distance: 5.5 m"), "the camera's page: " .. table.concat(w.rows(), " | "))
   ok(not w.label("Bumper height"), "the bumper has no settings")
+  w.home()
+  ok(not w.label("Wheelie angle"), "nor the angle")
   ok(w.go("Options") and w.label("Reset all settings"), "the options")
   w.click("Reset all settings")
   w.click("Sure? Press again")
   w.home()
-  ok(w.label("Wheelie angle: 14\u{B0}"), "reset: " .. table.concat(w.rows(), " | "))
+  ok(w.label("Difficulty: 4"), "reset: " .. table.concat(w.rows(), " | "))
   fake.press("F3")
   w.step(3, 0, 0)
   ok(not w.menuUp(), "and shuts it")
@@ -122,7 +123,7 @@ end)
 
 test("a config.lua that can't be read or says nonsense: the mod runs on what it knows", function()
   for name, text in pairs({broken = "return {", empty = "return {}", no_table = "return 5",
-      nonsense = 'return {drag_angle = "high", drag_difficulty = 99, drag_steering = 0/0, dial_x = {}, key_menu = 7,' ..
+      nonsense = 'return {dial_y = "high", drag_difficulty = 99, drag_steering = 0/0, dial_x = {}, key_menu = 7,' ..
         ' pad_menu = "nothing", skip_models = "banshee", drag_cam = "yes"}'}) do
     fake.reset()
     local w = sim(nil, {config = text})

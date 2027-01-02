@@ -384,8 +384,8 @@ end
 -- The dial's needle B runs from -1 (the front falling back down) through 0 (the dial's middle) to +1 (over the top). It
 -- runs away from the green spot by itself, quicker the further out it is and the longer the wheelie lasts, with a
 -- little wobble; the throttle lifts it, the brake brings it down, and the stick (back = up) trims it. The mod holds
--- the car at the angle the needle says: the dial's middle angle (drag_angle) plus its span for each whole needle. Off
--- +1 the car goes over (drag_flip) or its front drops, off -1 the front comes down.
+-- the car at the angle the needle says: the dial's middle angle (BUMPER.middle) plus its span for each whole needle.
+-- Off +1 the car goes over (drag_flip) or its front drops, off -1 the front comes down.
 
 -- How far the car's angle moves for a whole needle
 local function meterSpan(mid) return clamp(mid - 5 * RAD, 4 * RAD, 16 * RAD) end
@@ -436,7 +436,7 @@ local function stickY(pad)
   return ly  -- > 0: pulled back
 end
 
-local function balancePoint() return BUMPER.middle(cfg.drag_angle * RAD, meterSpan) end
+local function balancePoint() return BUMPER.middle(meterSpan) end
 
 local function wobble(t, seed)
   return 0.55 * math.sin(t * 1.7 + seed) + 0.3 * math.sin(t * 3.1 + seed * 2.3) + 0.15 * math.sin(t * 5.3 + seed * 0.7)

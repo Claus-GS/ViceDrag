@@ -55,13 +55,13 @@ air.
 ## The menu
 
 - **Difficulty**, 1 to 10. At 1 it nearly holds itself. Start low.
-- **Wheelie angle**: how high the nose rides. A car whose bumper would be in the road rides lower.
 - **Wheelie steering**: how well the car turns with its front up.
 - **Flip over when too far back**: off when you install it. On, the car can go right over.
-- **The bumper**: nothing to set. The mod finds the lowest point at the back of the car as you hold both pedals, and the
-  nose goes no higher than where that point meets the road. A hard hit or a long scrape costs body health.
-- **Wheelie bars**: a car that has them rolls on their little wheel. Nothing to set: the mod finds them as you hold both
-  pedals, and the nose rides low on them.
+- **The bumper**: nothing to set. The mod finds the lowest point at the back of the car as you hold both pedals, and that
+  sets how high the nose rides. It goes no higher than where that point meets the road. A hard hit or a long scrape
+  costs body health.
+- **Wheelie bars**: nothing to set. They hold the car, and the nose rides low on them. On a thin bar the small wheel can
+  still dip into the road: the game has nothing solid there.
 - **Wheelie camera**: on or off, distance, height and angle. **Fit to vehicle** sits it further back and higher on a
   truck, and **Avoid walls** keeps it out of walls, roofs and the ground.
 - **Balance dial** and **Wheelie length**: what is shown on the screen.
