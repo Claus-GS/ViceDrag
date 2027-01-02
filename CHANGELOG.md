@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2
+
+- **It works on launchers that load the mods folder by themselves, like Larp More Better.** They go by the alphabet, so
+  ViceDrag started before ViceHook was there and then did nothing, without a word in the log. Now it waits for ViceHook to
+  load it. Tested outside the game.
+
 ## 1.2.1
 
 - **A better launch on wheelie bars.** The front hardly left the road on some cars with bars. The road lifts the back of
