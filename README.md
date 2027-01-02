@@ -25,7 +25,7 @@ Everything else is in the zip.
 Close the game first. From a command prompt in ViceHook's folder:
 
 ```
-install.bat -Mod path\to\ViceDrag-1.2.0.zip
+install.bat -Mod path\to\ViceDrag-1.2.1.zip
 ```
 
 By hand: copy `asi\ViceDrag.asi` into the mods folder (the one with `ViceHook.dll`), and the folder `scripts\vicedrag` into
@@ -87,7 +87,7 @@ The keys, the dial's place and a few more things are in `config.lua`. Save it an
 - **F3 or R1 + D-pad left opens something else too:** change `key_menu` or `pad_menu` in `config.lua`.
 - Anything else: look for the lines with `ViceDrag` in `ViceHook.log`.
 
-Version 1.2.0 passes its tests outside the game. Its bumper has been driven in the game in ViceUnleashed, which has the
+Version 1.2.1 passes its tests outside the game. Its bumper has been driven in the game in ViceUnleashed, which has the
 same code. This separate mod hasn't been yet.
 
 ViceDrag is MIT licensed (`LICENSE`). Fonts and other people's work: `NOTICE.md`. It is a fan-made mod, not made or
